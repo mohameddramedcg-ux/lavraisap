@@ -45,3 +45,11 @@ MISE-EN-SERVICE.md             guide de mise en ligne
 
 - `supabase/tests/run.sh` : 38 tests des règles de sécurité de la base, sur un Postgres local.
 - `supabase/tests/e2e/` : 57 tests du parcours complet, sur un Supabase local avec un faux serveur Stripe (voir son README).
+
+## Application installable
+
+Le site est une application web installable (PWA) : `manifest.webmanifest`, `sw.js` et le dossier `icons/`.
+Sur Android, le navigateur propose « Installer l'application » ; sur iPhone, Safari → Partager → « Sur l'écran d'accueil ».
+Un bandeau sur mobile et un lien en bas de page guident le visiteur. Les fichiers du site sont servis « réseau d'abord » :
+une mise à jour est visible tout de suite, la copie locale ne sert que hors connexion.
+

@@ -119,9 +119,10 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 let installEvent = null;
 
 function showInstallHelpIOS() {
+  document.querySelector(".install-banner")?.remove();
   modal(`<h3>Installer LAVRAISAP sur votre iPhone</h3>
     <ol style="padding-left:20px;line-height:1.7">
-      <li>Dans Safari, touchez le bouton <b>Partager</b> <span style="font-size:18px">⎋</span> (le carré avec une flèche vers le haut).</li>
+      <li>Dans Safari, touchez le bouton <b>Partager</b> <svg width="18" height="22" viewBox="0 0 18 22" style="vertical-align:-4px" fill="none" stroke="#2f7cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="icône Partager"><path d="M9 14V2M4.5 6.2 9 1.7l4.5 4.5"/><path d="M6 9H3.5A1.5 1.5 0 0 0 2 10.5v8A1.5 1.5 0 0 0 3.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 14.5 9H12"/></svg> (le carré avec une flèche vers le haut, en bas de l'écran).</li>
       <li>Choisissez <b>Sur l'écran d'accueil</b>.</li>
       <li>Touchez <b>Ajouter</b> : l'icône LAVRAISAP apparaît avec vos applications.</li>
     </ol>
