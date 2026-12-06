@@ -34,6 +34,11 @@ export function handler(fn: Handler) {
     } catch (e) {
       if (e instanceof HttpError) return json({ error: e.message }, e.status);
       console.error(e);
+      // Les refus de Stripe expliquent le problème (réglage manquant, donnée refusée) : on les affiche.
+      const err = e as { type?: string; message?: string };
+      if (typeof err?.type === "string" && err.type.startsWith("Stripe") && err.message) {
+        return json({ error: `Stripe : ${err.message}` }, 502);
+      }
       return json({ error: "Erreur interne, réessayez dans un instant." }, 500);
     }
   };
