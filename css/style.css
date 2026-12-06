@@ -15,7 +15,7 @@ input,select,textarea{font:inherit;color:inherit}
 header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:20}
 .pattern{height:8px;background:
   repeating-linear-gradient(45deg,var(--brand) 0 10px,var(--gold) 10px 20px,var(--deep) 20px 30px,var(--gold) 30px 40px)}
-.bar{display:flex;align-items:center;gap:18px;padding:12px 0;flex-wrap:wrap}
+.bar{display:flex;align-items:center;gap:18px;padding:12px 20px;flex-wrap:wrap}
 .logo{font-weight:800;letter-spacing:.08em;font-size:22px;text-decoration:none}
 .logo span{color:var(--gold)}
 nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
@@ -177,6 +177,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
   .hero .deco{display:none}
   header{position:static}
   nav{order:3;flex-basis:100%}
+  .user{margin-left:auto}
   .hero h1{font-size:26px}
   .item{grid-template-columns:70px 1fr}
   .item .ph{width:70px;height:94px}
