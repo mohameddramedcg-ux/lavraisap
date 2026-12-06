@@ -1,0 +1,8 @@
+{
+  "name": "lavraisap-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Test de bout en bout : Supabase local + fonctions serveur + faux Stripe",
+  "scripts": { "test": "node e2e.mjs" },
+  "dependencies": { "@supabase/supabase-js": "^2" }
+}
