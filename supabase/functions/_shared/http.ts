@@ -39,7 +39,8 @@ export function handler(fn: Handler) {
       if (typeof err?.type === "string" && err.type.startsWith("Stripe") && err.message) {
         return json({ error: `Stripe : ${err.message}` }, 502);
       }
-      return json({ error: "Erreur interne, réessayez dans un instant." }, 500);
+      const detail = e instanceof Error ? `${e.name} : ${e.message}` : String(e);
+      return json({ error: `Erreur interne, réessayez dans un instant. (${detail.slice(0, 300)})` }, 500);
     }
   };
 }
