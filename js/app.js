@@ -725,8 +725,16 @@ function resizeImage(file, max) {
 /* ============================================================
    Mes annonces
    ============================================================ */
+/** Vérifie auprès de Stripe les commandes restées « en attente de paiement » (si l'avis de Stripe n'est pas arrivé). */
+async function syncPendingOrders() {
+  const { data } = await sb.from("orders").select("id").eq("status", "awaiting_payment")
+    .or(`buyer_id.eq.${S.user.id},seller_id.eq.${S.user.id}`).limit(10);
+  await Promise.all((data || []).map((o) => call("create-checkout", { type: "sync", order_id: o.id }).catch((e) => console.warn(e))));
+}
+
 async function viewMine() {
   if (!requireLogin()) return;
+  await syncPendingOrders();
   const [{ data: mine, error }, { data: boosts }] = await Promise.all([
     sb.from("listings").select("*").eq("seller_id", S.user.id).order("created_at", { ascending: false }),
     sb.from("boost_purchases").select("*").eq("user_id", S.user.id).in("status", ["paid"])
@@ -803,6 +811,7 @@ const addrHTML = (a) => a ? `<div class="addr"><b>Adresse de livraison</b><br>${
 
 async function viewOrders(kind) {
   if (!requireLogin()) return;
+  await syncPendingOrders();
   const col = kind === "achats" ? "buyer_id" : "seller_id";
   const { data, error } = await sb.from("orders").select("*, listings(photos)").eq(col, S.user.id)
     .neq("status", "awaiting_payment").neq("status", "cancelled").order("created_at", { ascending: false });
@@ -1083,7 +1092,11 @@ function viewNewPassword() {
   };
 }
 
-function viewPayment(result, params) {
+async function viewPayment(result, params) {
+  if (result === "ok" && params.get("session_id") && S.user) {
+    app.innerHTML = `<div class="empty"><span class="spinner"></span> Vérification du paiement…</div>`;
+    try { await call("create-checkout", { type: "sync", session_id: params.get("session_id") }); } catch (e) { console.warn(e); }
+  }
   if (result === "ok") {
     const order = params.get("type") === "order";
     app.innerHTML = `<div class="panel" style="max-width:560px;margin:30px auto;text-align:center">

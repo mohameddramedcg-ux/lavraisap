@@ -2,11 +2,39 @@
 import { admin, check, requireUser, settings } from "../_shared/db.ts";
 import { handler, HttpError, siteUrl } from "../_shared/http.ts";
 import { stripe } from "../_shared/stripe.ts";
+import { onCheckoutCompleted } from "../_shared/checkout.ts";
 import { commissionCents, toCents, toEuros } from "../_shared/money.ts";
 import { BOOST_LABELS, RESERVATION_MINUTES, SHIPPING_COUNTRIES } from "../_shared/rules.ts";
 
 Deno.serve(handler(async (req, body) => {
   const user = await requireUser(req);
+
+  // ---------- Retour du paiement : vérification directe auprès de Stripe ----------
+  if (body.type === "sync") {
+    let sessionId = String(body.session_id ?? "");
+    if (body.order_id) {
+      // Commande restée « en attente de paiement » : l'acheteur ou le vendeur peut demander une vérification.
+      const { data: order } = await admin.from("orders").select("buyer_id, seller_id, stripe_session_id, status")
+        .eq("id", String(body.order_id)).maybeSingle();
+      if (!order || (order.buyer_id !== user.id && order.seller_id !== user.id)) throw new HttpError(404, "Commande introuvable");
+      if (order.status !== "awaiting_payment" || !order.stripe_session_id) return { paid: order.status !== "awaiting_payment" };
+      sessionId = order.stripe_session_id;
+    }
+    if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) throw new HttpError(400, "Paiement inconnu");
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    const meta = session.metadata ?? {};
+    if (!body.order_id) {
+      const owner = meta.kind === "order"
+        ? (await admin.from("orders").select("buyer_id").eq("id", meta.order_id).maybeSingle()).data?.buyer_id
+        : meta.kind === "boost"
+        ? (await admin.from("boost_purchases").select("user_id").eq("id", meta.boost_id).maybeSingle()).data?.user_id
+        : null;
+      if (owner !== user.id) throw new HttpError(403, "Ce paiement ne vous appartient pas");
+    }
+    await onCheckoutCompleted(session);
+    return { paid: session.payment_status === "paid" };
+  }
+
   const s = await settings();
   const listingId = String(body.listing_id ?? "");
   const { data: listing } = await admin.from("listings").select("*").eq("id", listingId).maybeSingle();
@@ -40,7 +68,7 @@ Deno.serve(handler(async (req, body) => {
       }],
       metadata: { kind: "boost", boost_id: boost.id },
       payment_intent_data: { metadata: { kind: "boost", boost_id: boost.id } },
-      success_url: `${siteUrl()}/#/paiement/ok?type=boost`,
+      success_url: `${siteUrl()}/#/paiement/ok?type=boost&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl()}/#/mes-annonces`,
       expires_at: expiresAt,
     });
@@ -99,7 +127,7 @@ Deno.serve(handler(async (req, body) => {
         phone_number_collection: { enabled: true },
         metadata: { kind: "order", order_id: order.id },
         payment_intent_data: { transfer_group: order.id, metadata: { kind: "order", order_id: order.id } },
-        success_url: `${siteUrl()}/#/paiement/ok?type=order`,
+        success_url: `${siteUrl()}/#/paiement/ok?type=order&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${siteUrl()}/#/paiement/annule?annonce=${listing.id}`,
         expires_at: expiresAt,
       });
