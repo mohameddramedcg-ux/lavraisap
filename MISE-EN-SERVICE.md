@@ -137,6 +137,12 @@ $$);
 3. Publiez : le site est servi par GitHub Pages depuis la branche `main`
    (Settings → Pages → Source : « Deploy from a branch », branche `main`, dossier `/ (root)`).
    Il sera à l'adresse `https://mohameddramedcg-ux.github.io/lavraisap/`.
+   Le dépôt est **privé** : avec un compte GitHub gratuit, GitHub Pages ne publie que les dépôts publics. Deux possibilités :
+   - rendre le dépôt public (Settings → General → Danger Zone → Change visibility). C'est sans risque : il ne contient
+     aucune clé secrète, seulement l'adresse Supabase et la clé publique ;
+   - ou garder le dépôt privé et publier le site gratuitement avec [Cloudflare Pages](https://pages.cloudflare.com)
+     ou [Netlify](https://www.netlify.com) : connectez votre compte GitHub, choisissez le dépôt `lavraisap`, sans commande de build,
+     dossier de publication `/`. Indiquez alors cette nouvelle adresse dans `SITE_URL` (étape 6) et dans Supabase (étape 3).
 4. **Devenez administrateur** : créez votre compte sur le site, confirmez l'e-mail, puis exécutez dans **SQL Editor** :
 
    ```sql
