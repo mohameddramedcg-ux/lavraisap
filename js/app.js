@@ -108,6 +108,64 @@ const fail = (e) => { console.error(e); app.innerHTML = `<div class="notice erro
    ============================================================ */
 if (CONTACT_EMAIL) { $("contact").querySelector("a").href = "mailto:" + CONTACT_EMAIL; } else { $("contact").remove(); }
 
+/* ============================================================
+   Application installable (PWA)
+   ============================================================ */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Service worker :", e)));
+}
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let installEvent = null;
+
+function showInstallHelpIOS() {
+  modal(`<h3>Installer LAVRAISAP sur votre iPhone</h3>
+    <ol style="padding-left:20px;line-height:1.7">
+      <li>Dans Safari, touchez le bouton <b>Partager</b> <span style="font-size:18px">⎋</span> (le carré avec une flèche vers le haut).</li>
+      <li>Choisissez <b>Sur l'écran d'accueil</b>.</li>
+      <li>Touchez <b>Ajouter</b> : l'icône LAVRAISAP apparaît avec vos applications.</li>
+    </ol>
+    <p class="muted" style="font-size:13px">Sur iPhone, l'installation fonctionne depuis Safari.</p>`, [["Compris", "primary"]]);
+}
+
+async function installApp() {
+  if (installEvent) {
+    installEvent.prompt();
+    const { outcome } = await installEvent.userChoice;
+    installEvent = null;
+    if (outcome === "accepted") hideInstall();
+  } else if (isIOS) {
+    showInstallHelpIOS();
+  } else {
+    modal(`<h3>Installer LAVRAISAP</h3><p>Ouvrez le menu de votre navigateur (⋮) et choisissez <b>Installer l'application</b>
+      ou <b>Ajouter à l'écran d'accueil</b>.</p>`, [["Compris", "primary"]]);
+  }
+}
+
+function hideInstall() {
+  $("install").hidden = true;
+  document.querySelector(".install-banner")?.remove();
+}
+
+function showInstall() {
+  if (isStandalone()) return;
+  $("install").hidden = false;
+  const mobile = matchMedia("(max-width: 760px)").matches;
+  if (!mobile || localStorage.getItem("install-banner-closed") || document.querySelector(".install-banner")) return;
+  const b = document.createElement("div");
+  b.className = "install-banner";
+  b.innerHTML = `<img src="icons/icon-192.png" alt=""><div><b>LAVRAISAP sur votre téléphone</b><br><span>Installez l'application, c'est gratuit.</span></div>
+    <button class="btn primary" data-i>Installer</button><button class="x" aria-label="Fermer" data-x>×</button>`;
+  b.querySelector("[data-i]").onclick = installApp;
+  b.querySelector("[data-x]").onclick = () => { localStorage.setItem("install-banner-closed", "1"); b.remove(); };
+  document.body.appendChild(b);
+}
+
+$("installLink").onclick = (e) => { e.preventDefault(); installApp(); };
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; showInstall(); });
+window.addEventListener("appinstalled", hideInstall);
+if (isIOS) showInstall();
+
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   app.innerHTML = `<div class="panel" style="max-width:640px;margin:30px auto">
     <h1>Site pas encore configuré</h1>
