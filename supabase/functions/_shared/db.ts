@@ -2,7 +2,19 @@ import { createClient, type User } from "npm:@supabase/supabase-js@2";
 import { env, HttpError } from "./http.ts";
 
 /** Client « service_role » : contourne les règles d'accès, à n'utiliser que côté serveur. */
-export const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
+// Clé serveur : l'ancienne clé « service_role » si le projet la fournit, sinon la nouvelle clé secrète (sb_secret_…).
+function serverKey(): string {
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) return legacy;
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}") as Record<string, string>;
+    const key = keys.default ?? Object.values(keys)[0];
+    if (key) return key;
+  } catch { /* format inattendu */ }
+  return env("SUPABASE_SERVICE_ROLE_KEY");
+}
+
+export const admin = createClient(env("SUPABASE_URL"), serverKey(), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 

@@ -449,11 +449,17 @@
     }
   },
 
-  // Fonctions appelées sans session utilisateur (par Stripe et par la tâche planifiée) :
-  // elles vérifient elles-mêmes la signature Stripe ou le secret CRON_SECRET.
+  // Chaque fonction vérifie elle-même l'appelant (session de l'utilisateur, signature Stripe ou secret CRON_SECRET) :
+  // la vérification de la passerelle est désactivée, car elle ne gère pas toujours les nouvelles clés de signature.
   "functions": {
-    "stripe-webhook": { "verify_jwt": false },
-    "auto-release": { "verify_jwt": false }
+    "auto-release": { "verify_jwt": false },
+    "connect-onboarding": { "verify_jwt": false },
+    "create-checkout": { "verify_jwt": false },
+    "delete-account": { "verify_jwt": false },
+    "moderate": { "verify_jwt": false },
+    "notify-message": { "verify_jwt": false },
+    "order-action": { "verify_jwt": false },
+    "stripe-webhook": { "verify_jwt": false }
   },
 
   "edge_runtime": {
