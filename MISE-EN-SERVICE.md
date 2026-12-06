@@ -43,6 +43,8 @@ Une place de marché a aussi quelques obligations (voir la liste à la fin du gu
 1. Dans Supabase, ouvrez **SQL Editor → New query**.
 2. Copiez tout le contenu du fichier `supabase/migrations/20261206000000_init.sql`, collez-le, puis cliquez sur **Run**.
    Le message « Success. No rows returned » doit s'afficher.
+3. Ouvrez une nouvelle requête et faites de même avec `supabase/migrations/20261207000000_droits_explicites.sql`
+   (droits d'accès aux tables, indispensables sur les projets Supabase récents).
 
 Ce script crée les tables, les règles de sécurité (un membre ne voit que ses commandes et ses messages, personne ne peut se publier
 sans validation, le prix ne peut pas dépasser 80 % du prix initial…) et l'espace de stockage des photos.
