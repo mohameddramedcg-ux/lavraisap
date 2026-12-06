@@ -25,7 +25,11 @@ Deno.serve(handler(async (req, body) => {
   // Compte de versement Stripe : fermé s'il est vide (sinon Stripe le garde, obligation légale)
   const { data: profile } = await admin.from("profiles").select("stripe_account_id").eq("id", user.id).single();
   if (profile?.stripe_account_id) {
-    try { await stripe.accounts.del(profile.stripe_account_id); } catch (e) { console.warn("Compte Stripe conservé :", e); }
+    try {
+      await stripe.v2.core.accounts.close(profile.stripe_account_id, { applied_configurations: ["recipient"] });
+    } catch {
+      try { await stripe.accounts.del(profile.stripe_account_id); } catch (e) { console.warn("Compte Stripe conservé :", e); }
+    }
   }
 
   // Supprime l'utilisateur ; le profil, les annonces et les conversations suivent (ON DELETE CASCADE)

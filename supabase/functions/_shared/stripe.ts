@@ -1,4 +1,4 @@
-import Stripe from "npm:stripe@17";
+import Stripe from "npm:stripe@23";
 import { env } from "./http.ts";
 
 // STRIPE_API_HOST ne sert qu'aux tests automatiques (faux serveur Stripe local).
