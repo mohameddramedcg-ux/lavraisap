@@ -44,7 +44,14 @@ Deno.serve(handler(async (req, body) => {
     if (enabled !== profile.payouts_enabled) {
       check(await admin.from("profiles").update({ payouts_enabled: enabled }).eq("id", user.id));
     }
-    return { payouts_enabled: enabled, details_submitted: account.details_submitted };
+    const req = account.requirements;
+    return {
+      payouts_enabled: enabled,
+      details_submitted: account.details_submitted,
+      missing: (req?.currently_due?.length ?? 0) + (req?.past_due?.length ?? 0),
+      pending_verification: (req?.pending_verification?.length ?? 0) > 0,
+      transfers: account.capabilities?.transfers ?? "inactive",
+    };
   }
 
   if (action === "dashboard") {

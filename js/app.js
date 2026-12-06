@@ -915,10 +915,19 @@ async function viewMessages(convId) {
    ============================================================ */
 async function viewAccount(params) {
   if (!requireLogin()) return;
-  if (params.get("stripe") && S.profile?.has_stripe_account) {
-    try { await call("connect-onboarding", { action: "status" }); await loadProfile(); } catch (e) { console.warn(e); }
+  // Demande l'état du dossier directement à Stripe, sans attendre son avis (webhook).
+  let stripeStatus = null;
+  if (S.profile?.has_stripe_account && (params.get("stripe") || !S.profile.payouts_enabled)) {
+    try { stripeStatus = await call("connect-onboarding", { action: "status" }); await loadProfile(); } catch (e) { console.warn(e); }
   }
   const p = S.profile || {};
+  const stripeNotice = !stripeStatus ? (params.get("stripe") === "retour"
+      ? `<div class="notice warn">Votre dossier est en cours de vérification, ou il manque une information. Revenez dans quelques minutes, ou complétez votre dossier.</div>` : "")
+    : !stripeStatus.details_submitted
+      ? `<div class="notice warn">Votre dossier Stripe n'est pas terminé : cliquez sur « Compléter mon dossier » et allez jusqu'au bout.</div>`
+    : stripeStatus.missing > 0
+      ? `<div class="notice warn">Stripe demande encore ${stripeStatus.missing} information${stripeStatus.missing > 1 ? "s" : ""} : cliquez sur « Compléter mon dossier ».</div>`
+    : `<div class="notice warn">Stripe vérifie votre dossier. Cela prend en général quelques minutes : revenez sur cette page un peu plus tard.</div>`;
   app.innerHTML = `
     <h1>Mon compte</h1>
     <div class="form" style="grid-template-columns:1fr 1fr">
@@ -942,7 +951,7 @@ async function viewAccount(params) {
             ? `<p>✅ Vos versements sont activés : vous êtes payé sur votre compte bancaire après chaque vente.</p>
                <button class="btn" id="stripeDash">Voir mes versements</button>`
             : `<p>Pour recevoir l'argent de vos ventes, notre partenaire de paiement Stripe doit vérifier votre identité (obligation légale) et enregistrer votre RIB.</p>
-               ${params.get("stripe") === "retour" ? `<div class="notice warn">Votre dossier est en cours de vérification, ou il manque une information. Revenez dans quelques minutes, ou complétez votre dossier.</div>` : ""}
+               ${stripeNotice}
                <button class="btn primary" id="stripeStart">${p.has_stripe_account ? "Compléter mon dossier" : "Activer mes versements"}</button>`}
         </div>
         <div class="panel">
