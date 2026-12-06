@@ -51,7 +51,7 @@ sans validation, le prix ne peut pas dépasser 80 % du prix initial…) et l'esp
 
 Dans **Authentication → URL Configuration** :
 
-- **Site URL** : l'adresse du site, par exemple `https://mohameddramedcg-ux.github.io/compta/lavraisap/`
+- **Site URL** : l'adresse du site, par exemple `https://mohameddramedcg-ux.github.io/lavraisap/`
   (ou `https://lavraisap.fr/` avec votre domaine).
 - **Redirect URLs** : ajoutez la même adresse.
 
@@ -90,14 +90,14 @@ Par exemple, pour « Confirm signup » : objet `Confirmez votre inscription sur 
 ## 6. Installer les fonctions serveur
 
 Les fonctions serveur gèrent les paiements, la modération et les e-mails. Il faut un ordinateur avec [Node.js](https://nodejs.org) installé.
-Dans un terminal, depuis le dossier `lavraisap` du dépôt :
+Dans un terminal, depuis le dossier du dépôt `lavraisap` (téléchargé avec `git clone https://github.com/mohameddramedcg-ux/lavraisap`) :
 
 ```sh
 npx supabase login
 npx supabase link --project-ref xxxx
 
 npx supabase secrets set \
-  SITE_URL="https://mohameddramedcg-ux.github.io/compta/lavraisap" \
+  SITE_URL="https://mohameddramedcg-ux.github.io/lavraisap" \
   STRIPE_SECRET_KEY="sk_test_..." \
   STRIPE_WEBHOOK_SECRET="whsec_..." \
   STRIPE_CONNECT_WEBHOOK_SECRET="whsec_..." \
@@ -136,7 +136,7 @@ $$);
 2. Complétez les pages légales : cherchez `À COMPLÉTER` dans `mentions-legales.html`, `cgu.html` et `confidentialite.html`.
 3. Publiez : le site est servi par GitHub Pages depuis la branche `main`
    (Settings → Pages → Source : « Deploy from a branch », branche `main`, dossier `/ (root)`).
-   Il sera à l'adresse `https://mohameddramedcg-ux.github.io/compta/lavraisap/`.
+   Il sera à l'adresse `https://mohameddramedcg-ux.github.io/lavraisap/`.
 4. **Devenez administrateur** : créez votre compte sur le site, confirmez l'e-mail, puis exécutez dans **SQL Editor** :
 
    ```sql
