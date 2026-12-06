@@ -6,7 +6,7 @@ name: Déployer les fonctions Supabase
 on:
   push:
     branches: [main]
-    paths: ["supabase/functions/**", "supabase/config.jsonc"]
+    paths: ["supabase/functions/**", "supabase/config.jsonc", ".github/workflows/deployer-fonctions.yml"]
   workflow_dispatch:
 
 env:
@@ -28,4 +28,4 @@ jobs:
             echo "::error::Ajoutez le secret SUPABASE_ACCESS_TOKEN (Settings → Secrets and variables → Actions)."
             exit 1
           fi
-          supabase functions deploy --project-ref "$PROJECT_REF" --use-api
+          supabase functions deploy --project-ref "$PROJECT_REF" --use-api --yes
