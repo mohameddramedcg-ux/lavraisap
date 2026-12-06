@@ -91,7 +91,16 @@ Par exemple, pour « Confirm signup » : objet `Confirmez votre inscription sur 
 
 ## 6. Installer les fonctions serveur
 
-Les fonctions serveur gèrent les paiements, la modération et les e-mails. Il faut un ordinateur avec [Node.js](https://nodejs.org) installé.
+Les fonctions serveur gèrent les paiements, la modération et les e-mails.
+
+**Sans terminal (méthode conseillée)** : GitHub les installe automatiquement à chaque modification
+(fichier `.github/workflows/deployer-fonctions.yml`).
+1. Créez une clé d'accès sur https://supabase.com/dashboard/account/tokens (code `sbp_…`).
+2. Sur GitHub : **Settings → Secrets and variables → Actions → New repository secret**, nom `SUPABASE_ACCESS_TOKEN`.
+3. Dans Supabase, **Edge Functions → Secrets** : ajoutez les secrets listés ci-dessous (`SITE_URL`, `STRIPE_SECRET_KEY`, etc.).
+4. Sur GitHub : **Actions → Déployer les fonctions Supabase → Run workflow**.
+
+**Avec un terminal** : il faut un ordinateur avec [Node.js](https://nodejs.org) installé.
 Dans un terminal, depuis le dossier du dépôt `lavraisap` (téléchargé avec `git clone https://github.com/mohameddramedcg-ux/lavraisap`) :
 
 ```sh
